@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Juego Didáctico - Anatomía Ocular</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Segoe UI', sans-serif;
+    }
+
+    body{
+      background: linear-gradient(135deg,#dff6ff,#f7e8ff,#fff4d6);
+      min-height:100vh;
+      overflow-x:hidden;
+      padding:20px;
+    }
+
+    h1{
+      text-align:center;
+      color:#5d2e8c;
+      margin-bottom:10px;
+      font-size:40px;
+      animation: flotar 2s infinite ease-in-out;
+    }
+
+    @keyframes flotar{
+      0%{transform:translateY(0px)}
+      50%{transform:translateY(-5px)}
+      100%{transform:translateY(0px)}
+    }
+
+    .sub{
+      text-align:center;
+      margin-bottom:20px;
+      color:#444;
+      font-size:18px;
+    }
+
+    .contenedor{
+      display:flex;
+      flex-wrap:wrap;
+      gap:30px;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .ruleta-box{
+      background:white;
+      padding:25px;
+      border-radius:25px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.15);
+      width:420px;
+      text-align:center;
+    }
+
+    .ruleta{
+      width:320px;
+      height:320px;
+      border-radius:50%;
+      border:10px solid #6c3db8;
+      margin:auto;
+      position:relative;
+      overflow:hidden;
+      transition:transform 5s cubic-bezier(0.17,0.67,0.2,1);
+      box-shadow:0 0 30px rgba(108,61,184,0.3);
+    }
+
+    .flecha{
+      width:0;
+      height:0;
+      border-left:20px solid transparent;
+      border-right:20px solid transparent;
+      border-top:40px solid #ff2f6d;
+      margin:auto;
+      margin-bottom:10px;
+      filter:drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+    }
+
+    .numero{
+      position:absolute;
+      width:50%;
+      height:50%;
+      transform-origin:100% 100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-weight:bold;
+      font-size:15px;
+      color:white;
+    }
+
+    button{
+      margin-top:20px;
+      border:none;
+      padding:15px 30px;
+      border-radius:15px;
+      font-size:18px;
+      cursor:pointer;
+      background:#6c3db8;
+      color:white;
+      transition:0.3s;
+      font-weight:bold;
+    }
+
+    button:hover{
+      transform:scale(1.05);
+      background:#824dce;
+    }
+
+    .pregunta-box{
+      background:white;
+      width:500px;
+      padding:25px;
+      border-radius:25px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.15);
+      display:none;
+      animation: aparecer 0.5s ease;
+    }
+
+    @keyframes aparecer{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .pregunta{
+      font-size:24px;
+      color:#5d2e8c;
+      margin-bottom:20px;
+      font-weight:bold;
+    }
+
+    .opcion{
+      background:#f0e7ff;
+      padding:15px;
+      border-radius:15px;
+      margin-bottom:15px;
+      cursor:pointer;
+      transition:0.3s;
+      border:3px solid transparent;
+      font-size:18px;
+    }
+
+    .opcion:hover{
+      transform:scale(1.02);
+    }
+
+    .correcta{
+      background:#7dffb3 !important;
+      border-color:#14b85a;
+      color:#004d21;
+    }
+
+    .incorrecta{
+      background:#ff9d9d !important;
+      border-color:#ff2d2d;
+      color:#680000;
+    }
+
+    .mensaje{
+      margin-top:15px;
+      font-size:22px;
+      font-weight:bold;
+      text-align:center;
+    }
+
+    .lista-eliminados{
+      margin-top:20px;
+      background:#fff;
+      padding:20px;
+      border-radius:20px;
+      box-shadow:0 10px 20px rgba(0,0,0,0.1);
+      max-width:500px;
+      margin-inline:auto;
+    }
+
+    .lista-eliminados h3{
+      color:#ff2d55;
+      margin-bottom:10px;
+    }
+
+    .eliminado{
+      display:inline-block;
+      background:#ffdde3;
+      color:#c3002f;
+      padding:8px 12px;
+      border-radius:10px;
+      margin:5px;
+      font-weight:bold;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <h1>👁️ Juego Didáctico Ocular 👁️</h1>
+  <p class="sub">Ruleta de estudiantes + preguntas sobre anatomía ocular</p>
+
+  <div class="contenedor">
+
+    <div class="ruleta-box">
+      <div class="flecha"></div>
+
+      <div class="ruleta" id="ruleta"></div>
+
+      <button onclick="girarRuleta()">🎯 GIRAR RULETA</button>
+
+      <h2 id="resultado" style="margin-top:20px;color:#6c3db8;"></h2>
+    </div>
+
+    <div class="pregunta-box" id="preguntaBox">
+      <div class="pregunta" id="preguntaTexto"></div>
+
+      <div id="opciones"></div>
+
+      <div class="mensaje" id="mensaje"></div>
+    </div>
+
+  </div>
+
+  <div class="lista-eliminados">
+    <h3>❌ Estudiantes eliminados</h3>
+    <div id="eliminados"></div>
+  </div>
+
+<script>
+
+const preguntas = [
+
+{
+pregunta:"¿Cuál es la función principal de los párpados?",
+opciones:[
+"Bombear sangre",
+"Proteger el ojo",
+"Escuchar sonidos"
+],
+correcta:1
+},
+
+{
+pregunta:"¿Qué estructura produce lágrimas?",
+opciones:[
+"Conjuntiva",
+"Cejas",
+"Glándula lagrimal"
+],
+correcta:2
+},
+
+{
+pregunta:"¿Qué protege contra el sudor?",
+opciones:[
+"Cejas",
+"Párpados",
+"Córnea"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Cuál es la capa transparente del ojo?",
+opciones:[
+"Conjuntiva",
+"Retina",
+"Nariz"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Qué conducto lleva lágrimas a la nariz?",
+opciones:[
+"Canal auditivo",
+"Conducto nasolagrimal",
+"Tráquea"
+],
+correcta:1
+},
+
+{
+pregunta:"¿Qué músculo abre el ojo?",
+opciones:[
+"Orbicular",
+"Elevador del párpado",
+"Bíceps"
+],
+correcta:1
+},
+
+{
+pregunta:"¿Qué evita la resequedad del ojo?",
+opciones:[
+"Lágrimas",
+"Cejas",
+"Cabello"
+],
+correcta:0
+}
+
+];
+
+let estudiantes = [];
+for(let i=1;i<=34;i++){
+  estudiantes.push(i);
+}
+
+const ruleta = document.getElementById("ruleta");
+
+function crearRuleta(){
+
+  ruleta.innerHTML="";
+
+  const cantidad = estudiantes.length;
+  const angulo = 360 / cantidad;
+
+  estudiantes.forEach((num,index)=>{
+
+    const div = document.createElement("div");
+    div.classList.add("numero");
+
+    div.style.transform = `
+      rotate(${index*angulo}deg)
+      skewY(${90-angulo}deg)
+    `;
+
+    div.style.background = index%2==0
+      ? "#6c3db8"
+      : "#9b6dff";
+
+    div.innerHTML = `
+      <span style="
+      transform:
+      skewY(-${90-angulo}deg)
+      rotate(${angulo/2}deg);
+      display:block;
+      ">
+      ${num}
+      </span>
+    `;
+
+    ruleta.appendChild(div);
+
+  });
+
+}
+
+crearRuleta();
+
+let girando = false;
+let rotacion = 0;
+
+function girarRuleta(){
+
+  if(girando) return;
+
+  if(estudiantes.length===0){
+    alert("Todos los estudiantes fueron eliminados 🎉");
+    return;
+  }
+
+  girando=true;
+
+  const randomIndex =
+    Math.floor(Math.random()*estudiantes.length);
+
+  const elegido = estudiantes[randomIndex];
+
+  const angulo = 360 / estudiantes.length;
+
+  const giro =
+    3600 - (randomIndex * angulo);
+
+  rotacion += giro;
+
+  ruleta.style.transform =
+    `rotate(${rotacion}deg)`;
+
+  setTimeout(()=>{
+
+    document.getElementById("resultado")
+      .innerHTML =
+      `🎓 Le tocó al estudiante N° ${elegido}`;
+
+    mostrarPregunta(elegido);
+
+    girando=false;
+
+  },5000);
+
+}
+
+function mostrarPregunta(estudiante){
+
+  const pregunta =
+    preguntas[
+      Math.floor(Math.random()*preguntas.length)
+    ];
+
+  document.getElementById("preguntaBox")
+    .style.display="block";
+
+  document.getElementById("preguntaTexto")
+    .innerHTML = pregunta.pregunta;
+
+  const opciones =
+    document.getElementById("opciones");
+
+  opciones.innerHTML="";
+
+  document.getElementById("mensaje")
+    .innerHTML="";
+
+  pregunta.opciones.forEach((opc,index)=>{
+
+    const div = document.createElement("div");
+
+    div.classList.add("opcion");
+
+    div.innerHTML = opc;
+
+    div.onclick = ()=>{
+
+      if(index===pregunta.correcta){
+
+        div.classList.add("correcta");
+
+        document.getElementById("mensaje")
+        .innerHTML =
+        "✅ ¡Correcto! Sigue en el juego";
+
+      }else{
+
+        div.classList.add("incorrecta");
+
+        document.getElementById("mensaje")
+        .innerHTML =
+        "❌ Fallaste, estudiante eliminado";
+
+        eliminarEstudiante(estudiante);
+
+      }
+
+      const todos =
+        document.querySelectorAll(".opcion");
+
+      todos.forEach(o=>o.style.pointerEvents="none");
+
+    };
+
+    opciones.appendChild(div);
+
+  });
+
+}
+
+function eliminarEstudiante(numero){
+
+  estudiantes =
+    estudiantes.filter(n=>n!==numero);
+
+  crearRuleta();
+
+  const eliminado =
+    document.createElement("div");
+
+  eliminado.classList.add("eliminado");
+
+  eliminado.innerHTML =
+    `Estudiante ${numero}`;
+
+  document.getElementById("eliminados")
+    .appendChild(eliminado);
+
+}
+
+</script>
+
+</body>
+</html>
